@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "World Clock Band",
+  "version": "1.0.0",
+  "description": "Thin always-visible band at the top of every page showing times in different countries.",
+  "permissions": ["storage"],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "World Clock Band settings" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}

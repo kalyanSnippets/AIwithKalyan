@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>World Clock Band</title>
+<style>body{font:14px system-ui;max-width:520px;margin:30px auto}textarea{width:100%;height:160px;font:13px monospace}label{display:block;margin:8px 0}</style>
+<h2>World Clock Band</h2>
+<p>One city per line: <code>Label, Timezone</code> (<a href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones" target="_blank">time zone names</a>).</p>
+<textarea id="cities"></textarea>
+<label><input type="checkbox" id="hour24"> 24-hour time</label>
+<label><input type="checkbox" id="seconds"> Show seconds</label>
+<label><input type="checkbox" id="enabled"> Band enabled</label>
+<button id="save">Save</button> <span id="msg"></span>
+<p>Reload open tabs after saving.</p>
+<script src="options.js"></script>
