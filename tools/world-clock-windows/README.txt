@@ -6,15 +6,16 @@ USE
 2. Double-click  "Start World Clock.bat".
 3. The band appears at the top of the screen. Windows maximise below it.
 
+TIME ZONES ARE AUTOMATIC
+- "Local" is always your own city, detected from your PC's time zone.
+- Right-click the band -> Cities -> pick any city. Its time zone is looked up for you;
+  tick again to remove. Nothing to type or configure.
+
 RIGHT-CLICK THE BAND FOR
-- Edit cities...        (opens cities.txt; then choose "Reload cities")
-- Start with Windows    (tick to launch automatically at login)
+- My location (auto), Cities, 24-hour time, Show seconds
+- Start with Windows (launch automatically at login)
 - Quit
 
-CITIES
-Format in cities.txt:  Label, Windows time zone name   e.g.  Tokyo, Tokyo Standard Time
-List all names: open Command Prompt and run  tzutil /l
-Set 24h=true or seconds=true at the top of cities.txt if you want those.
-
+Your choices are saved in cities.txt (created on first run).
 If Windows shows a blue "Windows protected your PC" box, click More info -> Run anyway.
-No installation or admin rights needed. Quit from the right-click menu to remove it.
+No installation or admin rights needed.

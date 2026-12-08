@@ -12,6 +12,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -25,18 +26,50 @@ public class ClockBar : Form
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] static extern int RegisterWindowMessage(string s);
 
+    // region, city, Windows time zone id
+    static readonly string[][] DB = new string[][] {
+        new[]{"Australia & NZ","Melbourne","AUS Eastern Standard Time"}, new[]{"Australia & NZ","Sydney","AUS Eastern Standard Time"},
+        new[]{"Australia & NZ","Canberra","AUS Eastern Standard Time"}, new[]{"Australia & NZ","Brisbane","E. Australia Standard Time"},
+        new[]{"Australia & NZ","Adelaide","Cen. Australia Standard Time"}, new[]{"Australia & NZ","Darwin","AUS Central Standard Time"},
+        new[]{"Australia & NZ","Perth","W. Australia Standard Time"}, new[]{"Australia & NZ","Auckland","New Zealand Standard Time"},
+        new[]{"Asia","India","India Standard Time"}, new[]{"Asia","Hyderabad","India Standard Time"}, new[]{"Asia","Mumbai","India Standard Time"},
+        new[]{"Asia","Delhi","India Standard Time"}, new[]{"Asia","Bangalore","India Standard Time"}, new[]{"Asia","Chennai","India Standard Time"},
+        new[]{"Asia","Karachi","Pakistan Standard Time"}, new[]{"Asia","Dhaka","Bangladesh Standard Time"}, new[]{"Asia","Colombo","Sri Lanka Standard Time"},
+        new[]{"Asia","Kathmandu","Nepal Standard Time"}, new[]{"Asia","Bangkok","SE Asia Standard Time"}, new[]{"Asia","Jakarta","SE Asia Standard Time"},
+        new[]{"Asia","Singapore","Singapore Standard Time"}, new[]{"Asia","Kuala Lumpur","Singapore Standard Time"}, new[]{"Asia","Manila","Singapore Standard Time"},
+        new[]{"Asia","Hong Kong","China Standard Time"}, new[]{"Asia","Shanghai","China Standard Time"}, new[]{"Asia","Beijing","China Standard Time"},
+        new[]{"Asia","Taipei","Taipei Standard Time"}, new[]{"Asia","Tokyo","Tokyo Standard Time"}, new[]{"Asia","Seoul","Korea Standard Time"},
+        new[]{"Middle East & Africa","Dubai","Arabian Standard Time"}, new[]{"Middle East & Africa","Abu Dhabi","Arabian Standard Time"},
+        new[]{"Middle East & Africa","Riyadh","Arab Standard Time"}, new[]{"Middle East & Africa","Doha","Arab Standard Time"},
+        new[]{"Middle East & Africa","Tel Aviv","Israel Standard Time"}, new[]{"Middle East & Africa","Istanbul","Turkey Standard Time"},
+        new[]{"Middle East & Africa","Cairo","Egypt Standard Time"}, new[]{"Middle East & Africa","Lagos","W. Central Africa Standard Time"},
+        new[]{"Middle East & Africa","Nairobi","E. Africa Standard Time"}, new[]{"Middle East & Africa","Johannesburg","South Africa Standard Time"},
+        new[]{"Europe","London","GMT Standard Time"}, new[]{"Europe","Dublin","GMT Standard Time"}, new[]{"Europe","Lisbon","GMT Standard Time"},
+        new[]{"Europe","Paris","Romance Standard Time"}, new[]{"Europe","Madrid","Romance Standard Time"}, new[]{"Europe","Berlin","W. Europe Standard Time"},
+        new[]{"Europe","Amsterdam","W. Europe Standard Time"}, new[]{"Europe","Rome","W. Europe Standard Time"}, new[]{"Europe","Zurich","W. Europe Standard Time"},
+        new[]{"Europe","Stockholm","W. Europe Standard Time"}, new[]{"Europe","Warsaw","Central European Standard Time"}, new[]{"Europe","Athens","GTB Standard Time"},
+        new[]{"Europe","Kyiv","FLE Standard Time"}, new[]{"Europe","Moscow","Russian Standard Time"},
+        new[]{"Americas","New York","Eastern Standard Time"}, new[]{"Americas","Toronto","Eastern Standard Time"}, new[]{"Americas","Chicago","Central Standard Time"},
+        new[]{"Americas","Dallas","Central Standard Time"}, new[]{"Americas","Denver","Mountain Standard Time"}, new[]{"Americas","Phoenix","US Mountain Standard Time"},
+        new[]{"Americas","Los Angeles","Pacific Standard Time"}, new[]{"Americas","San Francisco","Pacific Standard Time"}, new[]{"Americas","Vancouver","Pacific Standard Time"},
+        new[]{"Americas","Anchorage","Alaskan Standard Time"}, new[]{"Americas","Honolulu","Hawaiian Standard Time"}, new[]{"Americas","Mexico City","Central Standard Time (Mexico)"},
+        new[]{"Americas","Bogota","SA Pacific Standard Time"}, new[]{"Americas","Santiago","Pacific SA Standard Time"}, new[]{"Americas","Sao Paulo","E. South America Standard Time"},
+        new[]{"Americas","Buenos Aires","Argentina Standard Time"}
+    };
+
     class City { public string Name; public TimeZoneInfo Tz; }
 
+    List<string> entries = new List<string>();
     List<City> cities = new List<City>();
+    List<ToolStripMenuItem> checkItems = new List<ToolStripMenuItem>();
     bool h24 = false, secs = false;
-    int barH = 28;
-    int cb;
+    int barH = 28, cb;
     bool registered = false;
     string cfgPath, launcherPath;
     Font font;
     System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
     ContextMenuStrip menu = new ContextMenuStrip();
-    ToolStripMenuItem startup;
+    ToolStripMenuItem startup, mi24, miSecs;
 
     string StartupFile { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "WorldClockBand.cmd"); } }
 
@@ -64,39 +97,97 @@ public class ClockBar : Form
         font = new Font("Segoe UI Semibold", 10.5f);
         barH = Math.Max(24, TextRenderer.MeasureText("Ag", font).Height + 8);
         Height = barH;
-
-        ToolStripMenuItem edit = new ToolStripMenuItem("Edit cities...");
-        edit.Click += delegate { Process.Start("notepad.exe", cfgPath); };
-        ToolStripMenuItem reload = new ToolStripMenuItem("Reload cities");
-        reload.Click += delegate { LoadConfig(); Invalidate(); };
-        startup = new ToolStripMenuItem("Start with Windows");
-        startup.Click += delegate { ToggleStartup(); };
-        ToolStripMenuItem quit = new ToolStripMenuItem("Quit");
-        quit.Click += delegate { Close(); };
-        menu.Items.AddRange(new ToolStripItem[] { edit, reload, startup, new ToolStripSeparator(), quit });
-        menu.Opening += delegate { startup.Checked = File.Exists(StartupFile); };
-        ContextMenuStrip = menu;
-
+        BuildMenu();
         timer.Interval = 1000;
         timer.Tick += delegate { Invalidate(); };
         timer.Start();
     }
 
+    void BuildMenu()
+    {
+        ToolStripMenuItem auto = new ToolStripMenuItem("My location (auto)");
+        auto.Tag = "auto"; auto.Click += ToggleCity; checkItems.Add(auto);
+        menu.Items.Add(auto);
+        ToolStripMenuItem add = new ToolStripMenuItem("Cities");
+        Dictionary<string, ToolStripMenuItem> regions = new Dictionary<string, ToolStripMenuItem>();
+        foreach (string[] r in DB)
+        {
+            if (!regions.ContainsKey(r[0])) { regions[r[0]] = new ToolStripMenuItem(r[0]); add.DropDownItems.Add(regions[r[0]]); }
+            ToolStripMenuItem it = new ToolStripMenuItem(r[1]);
+            it.Tag = r[1]; it.Click += ToggleCity; checkItems.Add(it);
+            regions[r[0]].DropDownItems.Add(it);
+        }
+        menu.Items.Add(add);
+        menu.Items.Add(new ToolStripSeparator());
+        mi24 = new ToolStripMenuItem("24-hour time"); mi24.Click += delegate { h24 = !h24; SaveConfig(); Invalidate(); };
+        miSecs = new ToolStripMenuItem("Show seconds"); miSecs.Click += delegate { secs = !secs; SaveConfig(); Invalidate(); };
+        startup = new ToolStripMenuItem("Start with Windows"); startup.Click += delegate { ToggleStartup(); };
+        ToolStripMenuItem quit = new ToolStripMenuItem("Quit"); quit.Click += delegate { Close(); };
+        menu.Items.AddRange(new ToolStripItem[] { mi24, miSecs, startup, new ToolStripSeparator(), quit });
+        menu.Opening += delegate
+        {
+            foreach (ToolStripMenuItem it in checkItems) it.Checked = entries.Exists(delegate(string s) { return string.Equals(s, (string)it.Tag, StringComparison.OrdinalIgnoreCase); });
+            mi24.Checked = h24; miSecs.Checked = secs; startup.Checked = File.Exists(StartupFile);
+        };
+        ContextMenuStrip = menu;
+    }
+
+    void ToggleCity(object sender, EventArgs e)
+    {
+        string name = (string)((ToolStripMenuItem)sender).Tag;
+        int i = entries.FindIndex(delegate(string s) { return string.Equals(s, name, StringComparison.OrdinalIgnoreCase); });
+        if (i >= 0) entries.RemoveAt(i); else entries.Add(name);
+        SaveConfig(); Rebuild(); Invalidate();
+    }
+
     void LoadConfig()
     {
-        cities.Clear();
-        h24 = false; secs = false;
-        foreach (string raw in File.ReadAllLines(cfgPath))
+        entries.Clear(); h24 = false; secs = false;
+        if (File.Exists(cfgPath))
         {
-            string line = raw.Trim();
-            if (line.Length == 0 || line.StartsWith("#")) continue;
-            if (line.StartsWith("24h=", StringComparison.OrdinalIgnoreCase)) { h24 = line.Substring(4).Trim().ToLower() == "true"; continue; }
-            if (line.StartsWith("seconds=", StringComparison.OrdinalIgnoreCase)) { secs = line.Substring(8).Trim().ToLower() == "true"; continue; }
-            int i = line.IndexOf(',');
-            if (i < 0) continue;
+            foreach (string raw in File.ReadAllLines(cfgPath))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                if (line.StartsWith("24h=", StringComparison.OrdinalIgnoreCase)) { h24 = line.Substring(4).Trim().ToLower() == "true"; continue; }
+                if (line.StartsWith("seconds=", StringComparison.OrdinalIgnoreCase)) { secs = line.Substring(8).Trim().ToLower() == "true"; continue; }
+                entries.Add(line);
+            }
+        }
+        else { entries.AddRange(new string[] { "auto", "India", "Dubai", "London", "New York", "Los Angeles" }); SaveConfig(); }
+        Rebuild();
+    }
+
+    void SaveConfig()
+    {
+        try
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("# Managed by the right-click menu. You can also edit by hand: one city per line,");
+            sb.AppendLine("# 'auto' = this PC's own time zone. Time zones are looked up automatically from the city name.");
+            sb.AppendLine("24h=" + (h24 ? "true" : "false"));
+            sb.AppendLine("seconds=" + (secs ? "true" : "false"));
+            foreach (string s in entries) sb.AppendLine(s);
+            File.WriteAllText(cfgPath, sb.ToString());
+        }
+        catch (Exception) { }
+    }
+
+    void Rebuild()
+    {
+        cities.Clear();
+        foreach (string e in entries)
+        {
             City c = new City();
-            c.Name = line.Substring(0, i).Trim();
-            try { c.Tz = TimeZoneInfo.FindSystemTimeZoneById(line.Substring(i + 1).Trim()); } catch (Exception) { c.Tz = null; }
+            if (string.Equals(e, "auto", StringComparison.OrdinalIgnoreCase)) { c.Name = "Local"; c.Tz = TimeZoneInfo.Local; }
+            else
+            {
+                string id = e; c.Name = e;
+                int comma = e.IndexOf(',');
+                if (comma >= 0) { c.Name = e.Substring(0, comma).Trim(); id = e.Substring(comma + 1).Trim(); }
+                foreach (string[] r in DB) if (string.Equals(r[1], id, StringComparison.OrdinalIgnoreCase)) { id = r[2]; break; }
+                try { c.Tz = TimeZoneInfo.FindSystemTimeZoneById(id); } catch (Exception) { c.Tz = null; }
+            }
             cities.Add(c);
         }
     }
