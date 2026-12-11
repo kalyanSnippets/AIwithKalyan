@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Rooftop Chase — Three.js blockout</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+// ---------- setup (deterministic: window.seek(t) renders time t) ----------
+const W = 1080, H = 1920, DUR = 8;
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.7;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070b18);
+scene.fog = new THREE.FogExp2(0x0b1226, 0.018);
+const camera = new THREE.PerspectiveCamera(42, W/H, 0.1, 600);
+
+// seeded random so every render is identical
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0x7d92d8, 0x2a1a20, 1.3));
+const moon = new THREE.DirectionalLight(0xa9bfff, 1.1);
+moon.position.set(-30, 60, 20); moon.castShadow = true;
+moon.shadow.mapSize.set(2048, 2048);
+Object.assign(moon.shadow.camera, {left:-40,right:40,top:40,bottom:-40,near:1,far:200});
+moon.target.position.set(0, 0, -45); scene.add(moon, moon.target);
+
+// ---------- materials ----------
+const M = (c, o={}) => new THREE.MeshStandardMaterial({color:c, roughness:0.85, metalness:0.1, ...o});
+const concrete = M(0x3a3d46), concreteDark = M(0x24262d), metal = M(0x55595f,{metalness:0.6,roughness:0.4});
+const neonCoral = new THREE.MeshStandardMaterial({color:0xE8775F, emissive:0xE8775F, emissiveIntensity:3});
+const neonCyan  = new THREE.MeshStandardMaterial({color:0x3fd0ff, emissive:0x3fd0ff, emissiveIntensity:3});
+
+// window texture for background towers
+function windowTex(){
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+  const g = c.getContext('2d'); g.fillStyle = '#0c0f18'; g.fillRect(0,0,64,128);
+  for (let y=4;y<128;y+=8) for (let x=4;x<64;x+=8) if (rnd()<0.38){
+    g.fillStyle = rnd()<0.8 ? '#ffd9a0' : '#9fd8ff'; g.fillRect(x,y,4,5); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; return t;
+}
+const box = (w,h,d,mat,x,y,z,parent=scene) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x,y,z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+
+// ---------- the two rooftops (runner goes toward -z) ----------
+// roof A: top at y=0, z 0 .. -40 ; gap -40 .. -48 ; roof B: top at y=-2, z -48 .. -85
+box(14, 60, 42, concrete, 0, -30, -19);
+box(16, 70, 37, concrete, 0, -37, -66.5);
+// parapets + neon edge strips
+for (const [z0,z1,y] of [[0,-40,0],[-48,-85,-2]]) {
+  const len = Math.abs(z1-z0), zc = (z0+z1)/2;
+  box(0.4,0.9,len,concreteDark, -7+0.2*(y?-1:1)*0, y+0.45, zc); box(0.4,0.9,len,concreteDark, 7, y+0.45, zc);
+  box(0.06,0.06,len,neonCoral, 7.25, y+0.95, zc); box(0.06,0.06,len,neonCyan, -7.25, y+0.95, zc);
+}
+box(14,0.08,0.08,neonCoral,0,0.02,-40.02); box(16,0.08,0.08,neonCyan,0,-1.98,-47.98);
+// rooftop props
+box(2.5,1.6,2.2,metal, -4,0.8,-8); box(1.6,1.2,1.6,metal,-4.5,0.6,-24); box(3,2,3,metal,-4,1,-31);
+const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,3.2,20), metal);
+tank.position.set(-4.5,-0.4,-70); tank.castShadow = true; scene.add(tank);
+box(2,1.4,2,metal,5,-1.3,-60); box(0.15,6,0.15,metal,5.5,1,-78);
+// puddles (reflective) on roof B
+const puddle = new THREE.Mesh(new THREE.CircleGeometry(1.8,32), new THREE.MeshStandardMaterial({color:0x111318,metalness:0.9,roughness:0.08}));
+// puddle removed (read as a black hole in renders)
+
+// background city
+const wt = windowTex();
+for (let i=0;i<140;i++){
+  const w = 6+rnd()*14, h = 20+rnd()*90, d = 6+rnd()*14;
+  let x = (rnd()-0.5)*260, z = -20-rnd()*260;
+  if (Math.abs(x) < 22) x += Math.sign(x||1)*30;
+  const t = wt.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1,w/8), Math.max(1,h/16));
+  const mat = new THREE.MeshStandardMaterial({color:0x151925, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.9, roughness:0.9});
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); b.position.set(x, h/2-60, z); scene.add(b);
+}
+// street glow far below
+const glow = new THREE.PointLight(0xff8a50, 400, 140, 2); glow.position.set(0,-55,-44); scene.add(glow);
+// stars
+const sg = new THREE.BufferGeometry(); const sp=[];
+for (let i=0;i<900;i++) sp.push((rnd()-0.5)*800, 80+rnd()*250, -100-rnd()*400);
+sg.setAttribute('position', new THREE.Float32BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg, new THREE.PointsMaterial({color:0xcfd8ff,size:0.9,sizeAttenuation:true})));
+
+// ---------- runner (articulated humanoid) ----------
+const hoodie = M(0x1b1e24), jacketStripe = neonCoral, pants = M(0x2a2f3a), skin = M(0xb07a58), shoe = M(0xf2f2f2);
+const runner = new THREE.Group(); scene.add(runner);
+const hips = new THREE.Group(); hips.position.y = 1.0; runner.add(hips);
+const torso = new THREE.Group(); hips.add(torso);
+box(0.46,0.62,0.26,hoodie,0,0.33,0,torso); box(0.47,0.05,0.27,jacketStripe,0,0.45,0,torso);
+const neck = new THREE.Group(); neck.position.y = 0.68; torso.add(neck);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.14,20,16), skin); head.position.y=0.13; head.castShadow=true; neck.add(head);
+const hood = new THREE.Mesh(new THREE.SphereGeometry(0.165,20,16,0,Math.PI*2,0,Math.PI*0.62), hoodie);
+hood.position.set(0,0.15,-0.05); hood.rotation.x=-0.75; hood.castShadow=true; neck.add(hood);
+function limb(parent, x, y, upLen, loLen, upMat, loMat, footMat){
+  const up = new THREE.Group(); up.position.set(x,y,0); parent.add(up);
+  box(0.13,upLen,0.13,upMat,0,-upLen/2,0,up);
+  const lo = new THREE.Group(); lo.position.y = -upLen; up.add(lo);
+  box(0.11,loLen,0.11,loMat,0,-loLen/2,0,lo);
+  if (footMat) box(0.12,0.08,0.26,footMat,0,-loLen-0.02,0.06,lo);
+  return {up, lo};
+}
+const armL = limb(torso,-0.3,0.6,0.32,0.3,hoodie,skin), armR = limb(torso,0.3,0.6,0.32,0.3,hoodie,skin);
+const legL = limb(hips,-0.12,0,0.46,0.46,pants,pants,shoe), legR = limb(hips,0.12,0,0.46,0.46,pants,pants,shoe);
+
+const key = new THREE.SpotLight(0xffd2b8, 110, 14, 0.6, 0.6, 1.5); scene.add(key, key.target);
+const rim = new THREE.PointLight(0x7fd6ff, 40, 6, 1.5); scene.add(rim);
+// ---------- drone ----------
+const drone = new THREE.Group(); scene.add(drone);
+box(0.9,0.22,0.9,M(0x15171c,{metalness:0.7,roughness:0.3}),0,0,0,drone);
+const rotors=[];
+for (const [x,z] of [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]]){
+  box(0.5,0.05,0.08,metal,x/2,0,z/2,drone);
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.02,16), new THREE.MeshStandardMaterial({color:0x222222,transparent:true,opacity:0.55}));
+  r.position.set(x,0.08,z); drone.add(r); rotors.push(r);
+}
+const eye = box(0.18,0.1,0.06,new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0xff2a2a,emissiveIntensity:6}),0,-0.05,0.46,drone);
+const spot = new THREE.SpotLight(0xdde8ff, 900, 60, 0.32, 0.45, 1.6);
+spot.castShadow = true; spot.shadow.mapSize.set(1024,1024); drone.add(spot); scene.add(spot.target);
+const redLight = new THREE.PointLight(0xff2a2a, 6, 6); drone.add(redLight);
+// volumetric-ish beam cone
+const beam = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 32, 1, true),
+  new THREE.MeshBasicMaterial({color:0xbfd4ff, transparent:true, opacity:0.07, depthWrite:false, side:THREE.DoubleSide}));
+scene.add(beam);
+
+// ---------- timing ----------
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x)), lerp=(a,b,u)=>a+(b-a)*u;
+const ease = u => u<0.5 ? 4*u*u*u : 1-Math.pow(-2*u+2,3)/2;
+// real time t → action time a (slow-mo during the leap)
+function actionTime(t){ if (t<2.4) return t; if (t<4.4) return 2.4 + (t-2.4)*0.45; return 3.3 + (t-4.4); }
+
+function poseRunner(a){
+  let z, y=0, ry=Math.PI, phase, mode;
+  if (a < 2.5)      { z = -18 - 8*a; mode='run'; }
+  else if (a < 3.6) { const u=(a-2.5)/1.1; z = lerp(-38,-50,u); y = 0; mode='jump'; }
+  else if (a < 4.4) { const u=(a-3.6)/0.8; z = lerp(-50,-54.5,u); y=-2; mode='roll'; }
+  else if (a < 5.0) { const u=(a-4.4)/0.6; z = lerp(-54.5,-57,1-(1-u)*(1-u)); y=-2; mode='slow'; }
+  else              { z=-57; y=-2; mode='stand'; }
+  runner.position.set(0,y,z);
+  // reset
+  for (const g of [hips,torso,neck,armL.up,armL.lo,armR.up,armR.lo,legL.up,legL.lo,legR.up,legR.lo]) g.rotation.set(0,0,0);
+  hips.position.y = 1.0;
+  const runCycle = (dist, amp=1) => {
+    const p = dist * (2*Math.PI/2.4), s = Math.sin(p);
+    legL.up.rotation.x = 0.85*s*amp; legR.up.rotation.x = -0.85*s*amp;
+    legL.lo.rotation.x = -Math.max(0,-Math.sin(p+0.6))*1.5*amp - 0.15; legR.lo.rotation.x = -Math.max(0,Math.sin(p+0.6))*1.5*amp - 0.15;
+    armL.up.rotation.x = -0.9*s*amp; armR.up.rotation.x = 0.9*s*amp;
+    armL.lo.rotation.x = -1.3; armR.lo.rotation.x = -1.3;
+    torso.rotation.x = 0.28*amp; hips.position.y = 1.0 + Math.abs(Math.cos(p))*0.07*amp - 0.03;
+  };
+  if (mode==='run') runCycle(-z);
+  if (mode==='jump'){ const u=(a-2.5)/1.1;
+    legL.up.rotation.x = 1.2; legL.lo.rotation.x = -1.6; legR.up.rotation.x = -0.5*(1-u)+0.6*u; legR.lo.rotation.x = -0.4-0.6*u;
+    armL.up.rotation.x = -2.4+u; armR.up.rotation.x = -2.0+u*0.8; armL.lo.rotation.x=-0.4; armR.lo.rotation.x=-0.4;
+    torso.rotation.x = 0.35; }
+  if (mode==='roll'){ const u=(a-3.6)/0.8, k=ease(u);
+    hips.rotation.x = 2*Math.PI*k; hips.position.y = 1.0 - Math.sin(Math.PI*u)*0.55 - 0.15*(1-u);
+    for (const L of [legL,legR]){ L.up.rotation.x = 1.9*Math.sin(Math.PI*u)+0.2; L.lo.rotation.x = -2.0*Math.sin(Math.PI*u)-0.2; }
+    for (const A of [armL,armR]){ A.up.rotation.x = -1.4*Math.sin(Math.PI*u); A.lo.rotation.x = -1.2; }
+    torso.rotation.x = 0.9*Math.sin(Math.PI*u); }
+  if (mode==='slow'){ const u=(a-4.4)/0.6; runCycle(-z, 1-u); }
+  if (mode==='stand'){ const u=clamp((a-5.0)/0.7,0,1), k=ease(u);
+    const g = clamp((a-5.3)/1.6,0,1), glance = Math.sin(Math.PI*g);
+    torso.rotation.y = 0.5*glance; neck.rotation.y = 0.9*glance; // looks back over shoulder at the drone
+    armL.up.rotation.z = 0.12; armR.up.rotation.z = -0.12; armR.lo.rotation.x = -0.25; armL.lo.rotation.x=-0.25;
+    hips.position.y = 1.0 - 0.02*Math.sin(a*2); torso.rotation.x = 0.05; }
+  runner.rotation.y = ry;
+}
+// fix: clean jump arc
+poseRunner.jumpY = u => lerp(0,-2,u) + 3.2*4*u*(1-u)/4*1.0;
+
+function poseDrone(t, a){
+  const r = runner.position;
+  let target = new THREE.Vector3(r.x+1.5, r.y+6.5, r.z+7);
+  if (t > 5.8){ const u = ease(clamp((t-5.8)/1.8,0,1)); target.set(lerp(r.x+1.5, r.x+0.9,u), lerp(r.y+6.5, r.y+2.6,u), lerp(r.z+7, r.z-3.2,u)); }
+  drone.position.copy(target).add(new THREE.Vector3(Math.sin(t*1.7)*0.25, Math.sin(t*2.3)*0.15, 0));
+  drone.lookAt(r.x, r.y+1, r.z); drone.rotateX(0.15*Math.sin(t*1.1));
+  for (const [i,ro] of rotors.entries()) ro.rotation.y = t*60 + i;
+  spot.position.copy(drone.position); spot.target.position.set(r.x, r.y+0.8, r.z);
+  // beam from drone to target
+  const from = drone.position, to = spot.target.position, mid = from.clone().add(to).multiplyScalar(0.5);
+  const len = from.distanceTo(to); beam.scale.set(len/9, len/9, len/9); beam.position.copy(mid);
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), from.clone().sub(to).normalize());
+}
+
+function poseCamera(t){
+  const r = runner.position.clone();
+  if (t < 2.4){ // side tracking, low
+    camera.fov = 44; camera.position.set(r.x+3.2, r.y+1.3, r.z+3.6); camera.lookAt(r.x-0.2, r.y+1.1, r.z-0.8);
+  } else if (t < 4.4){ // slow-mo orbit around the leap
+    const u = ease((t-2.4)/2), ang = lerp(Math.PI*0.45, Math.PI*1.15, u), rad = lerp(5.5,4.2,u);
+    camera.fov = 38; camera.position.set(r.x+Math.sin(ang)*rad, r.y+0.6+lerp(0,-1.2,u), r.z+Math.cos(ang)*rad);
+    camera.lookAt(r.x, r.y+1.0, r.z);
+  } else if (t < 5.8){ // low front, landing + roll toward lens
+    camera.fov = 38; camera.position.set(0.9, -1.4, -59.6); camera.lookAt(r.x, r.y+0.7, r.z);
+  } else { // hero push-in, drone descends behind
+    const u = ease(clamp((t-5.8)/2.2,0,1));
+    camera.fov = lerp(40,32,u); camera.position.set(lerp(0.8,0.3,u), lerp(-0.7,-0.6,u), lerp(-63.5,-61.2,u));
+    camera.lookAt(0, lerp(-0.6,-0.35,u), -57);
+  }
+  camera.updateProjectionMatrix();
+}
+
+window.seek = (t) => {
+  const a = actionTime(t);
+  poseRunner(a);
+  if (a>=2.5 && a<3.6){ const u=(a-2.5)/1.1; runner.position.y = poseRunner.jumpY(u); }
+  poseDrone(t, a); poseCamera(t);
+  const rp = runner.position; key.position.copy(camera.position).add(new THREE.Vector3(0.8,1.5,0));
+  key.target.position.set(rp.x, rp.y+1.2, rp.z); rim.position.set(rp.x-1.2, rp.y+2, rp.z+1.5);
+  renderer.render(scene, camera);
+};
+window.DUR = DUR; window.ready = true;
+window.seek(0);
+</script></body></html>
