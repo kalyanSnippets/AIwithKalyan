@@ -57,3 +57,20 @@ Script: `scripts/shorts/garima-firmoo-cut-60.py`. Same order as v1, tighter head
 | 11 | 0:50.2 | 4298 | 84.0–93.8 | Hair/poses → wave → glasses off, smile (end) |
 
 Dropped vs v1: the first wrapper-unwrapping beat (8.2–11.2), plus trims at every head and tail.
+
+## v3 — 50 s cut (`renders/garima-firmoo-50s-9x16.mp4`, 50.0 s)
+
+Script: `scripts/shorts/garima-firmoo-cut-50.py`. Same order as v2, minus the mid-unwrap look to camera, every beat trimmed.
+
+| # | Out time | Source | In–Out (s) | Beat |
+|---|---|---|---|---|
+| 1 | 0:00.0 | 4297 | 1.2–4.8 | Case held up to camera |
+| 2 | 0:03.6 | 4298 | 2.0–6.6 | Opens case, reveals contents |
+| 3 | 0:08.2 | 4298 | 19.0–24.4 | Dog-print anniversary cloth + heart hands |
+| 4 | 0:13.6 | 4298 | 27.0–30.8 | 50% off card → gift card |
+| 5 | 0:17.4 | 4298 | 36.0–39.2 | Teal cleaning cloth |
+| 6 | 0:20.6 | 4298 | 42.6–48.2 | Pouch to camera, kiss |
+| 7 | 0:26.2 | 4298 | 52.6–57.8 | Sunglasses come out, held to camera |
+| 8 | 0:31.4 | 4298 | 66.0–70.0 | Puts them on |
+| 9 | 0:35.4 | 4298 | 71.2–76.6 | Selfie close-ups |
+| 10 | 0:40.8 | 4298 | 84.4–93.6 | Hair/poses → wave → glasses off, smile (end) |
