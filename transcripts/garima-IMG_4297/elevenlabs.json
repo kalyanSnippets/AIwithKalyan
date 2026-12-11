@@ -1,0 +1,17 @@
+{
+  "languageCode": "eng",
+  "languageProbability": 0.5091670751571655,
+  "text": "[background noise]",
+  "words": [
+    {
+      "text": "[background noise]",
+      "start": 2.46,
+      "end": 5.92,
+      "type": "audio_event",
+      "speakerId": "speaker_0",
+      "logprob": -0.08
+    }
+  ],
+  "transcriptionId": "QBIx6dkBWpRdtPVE3QRF",
+  "audioDurationSecs": 5.972
+}

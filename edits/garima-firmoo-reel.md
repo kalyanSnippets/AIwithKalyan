@@ -1,0 +1,39 @@
+# Garima — Firmoo sunglasses unboxing reel (rough cut v1)
+
+Source: Drive folder `1w9bdc5uvv0tAdhwC_fTstHIrXQmTXA0m` → `media/raw/garima/`
+- `IMG_4297.MOV` — 5.97 s, 2160×3840 HEVC 60 fps (intro: shows the Firmoo case to camera)
+- `IMG_4298.MOV` — 96.04 s, 2160×3840 HEVC 60 fps (the unboxing + try-on)
+
+Audio: no speech. ElevenLabs Scribe returned 0 words on both clips (only `[background noise]`),
+so the cut is picture-led. Output carries a silent stereo track; Garima's voiceover goes on later.
+
+Output: `renders/garima-firmoo-roughcut-9x16.mp4` — 1080×1920, 60 fps, H.264 CRF 18, **74.5 s**.
+Cut script: `scripts/shorts/garima-firmoo-cut.py` (renders each segment, then concat).
+
+## Storyboard (record time → beat; suggested VO idea in italics)
+
+| # | Out time | Source | In–Out (s) | Beat | VO idea |
+|---|---|---|---|---|---|
+| 1 | 0:00 | 4297 | 0.60–5.95 | Holds the Firmoo case up to camera, smiles | *Hook: "Look what just arrived…"* |
+| 2 | 0:05 | 4298 | 1.00–7.20 | Shows the case side, slides it open, reveals what's inside | *What's in the box* |
+| 3 | 0:11 | 4298 | 8.20–11.20 | Starts unwrapping the cloth packet | |
+| 4 | 0:14 | 4298 | 13.80–15.80 | Looks up at camera mid-unwrap (pout) | *Personality beat* |
+| 5 | 0:16 | 4298 | 16.80–24.60 | Pulls out the "17th anniversary" dog-print cloth, holds it up, heart hands | *The cute freebie* |
+| 6 | 0:24 | 4298 | 26.00–32.80 | 50% OFF card, then the Firmoo gift card | *Discount / offer mention* |
+| 7 | 0:31 | 4298 | 35.60–40.20 | Teal microfibre cleaning cloth, shown full to camera | *Cleaning cloth* |
+| 8 | 0:36 | 4298 | 41.50–49.00 | Teal pouch held up to camera, excited reaction, blows a kiss | *The pouch* |
+| 9 | 0:43 | 4298 | 50.00–58.50 | Opens pouch → sunglasses come out → holds them up to camera | *The reveal* |
+| 10 | 0:52 | 4298 | 65.80–70.20 | Puts the sunglasses on | *Try-on* |
+| 11 | 0:56 | 4298 | 71.00–78.30 | Hand-held close-up selfie poses with the glasses (kiss) | *How they look / fit* |
+| 12 | 1:03 | 4298 | 82.80–91.50 | Back on tripod: hair flip, poses, waves | *Styling / verdict* |
+| 13 | 1:12 | 4298 | 91.50–93.80 | Lowers the glasses, smiles, takes them off | *CTA / outro line* |
+
+## Removed
+- 4298 0.0–1.0 and 7.2–8.2: looking down, hands out of frame.
+- 11.2–13.8 and 15.8–16.8: repetitive fumbling with the plastic wrapper.
+- 24.6–26.0 and 32.8–35.6: hands in lap / reaching off-frame between items.
+- 40.2–41.5, 49.0–50.0: fiddling with pouch drawstring.
+- 58.5–65.8: repeat take of "hold sunglasses up to camera" (kept the first) + unfolding.
+- 70.2–71.0: motion blur while picking up the phone.
+- 78.3–82.8: putting the phone back + finger over the lens (82 s).
+- 93.8–96.0: glasses going down, looking away — dead tail.
