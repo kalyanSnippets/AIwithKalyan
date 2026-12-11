@@ -37,3 +37,23 @@ Cut script: `scripts/shorts/garima-firmoo-cut.py` (renders each segment, then co
 - 70.2–71.0: motion blur while picking up the phone.
 - 78.3–82.8: putting the phone back + finger over the lens (82 s).
 - 93.8–96.0: glasses going down, looking away — dead tail.
+
+## v2 — 60 s cut (`renders/garima-firmoo-60s-9x16.mp4`, 60.0 s)
+
+Script: `scripts/shorts/garima-firmoo-cut-60.py`. Same order as v1, tighter heads/tails.
+
+| # | Out time | Source | In–Out (s) | Beat |
+|---|---|---|---|---|
+| 1 | 0:00.0 | 4297 | 1.0–5.6 | Case held up to camera |
+| 2 | 0:04.6 | 4298 | 1.4–7.0 | Opens case, reveals contents |
+| 3 | 0:10.2 | 4298 | 14.0–15.6 | Look to camera mid-unwrap |
+| 4 | 0:11.8 | 4298 | 18.4–24.6 | Dog-print anniversary cloth + heart hands |
+| 5 | 0:18.0 | 4298 | 26.8–31.8 | 50% off card → gift card |
+| 6 | 0:23.0 | 4298 | 35.8–39.7 | Teal cleaning cloth |
+| 7 | 0:26.9 | 4298 | 42.3–48.8 | Pouch to camera, kiss |
+| 8 | 0:33.4 | 4298 | 52.0–58.3 | Sunglasses come out, held to camera |
+| 9 | 0:39.7 | 4298 | 65.8–70.2 | Puts them on |
+| 10 | 0:44.1 | 4298 | 71.2–77.3 | Selfie close-ups |
+| 11 | 0:50.2 | 4298 | 84.0–93.8 | Hair/poses → wave → glasses off, smile (end) |
+
+Dropped vs v1: the first wrapper-unwrapping beat (8.2–11.2), plus trims at every head and tail.
