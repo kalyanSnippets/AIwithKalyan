@@ -28,3 +28,13 @@ Format: 9:16 reel, ~45–60 s. Original take on the "code a 3D scene, then AI-re
 | 6 | 29–37 s | Higgsfield MAGI-2 UI card: blockout as video reference + prompt | "Step 3: give that video to Higgsfield MAGI-2 as a motion reference with a prompt." |
 | 7 | 37–47 s | Full-screen realistic result, all 4 shots | "And this is what comes back. Same motion, same camera, real-looking footage." |
 | 8 | 47–55 s | Comment-keyword card | "Comment 'ACTION' and I'll send you the prompts and the full setup." |
+
+## Status (2026-12-11)
+- Blockout rendered: `renders/rooftop-chase-3d-blockout.mp4` (8 s, 1080x1920, 30 fps).
+- MAGI-2 done: `renders/rooftop-chase-magi2.mp4` (8.08 s, 1080x1920, 25 fps, with generated audio).
+  Higgsfield job `32288a6f-fd01-49dc-a6ba-9f8736584982`, 20 credits. All 4 shots follow the blockout's motion and camera.
+- Before/after split for beat 2: `renders/rooftop-chase-before-after.mp4` (labels "CLAUDE + THREE.JS" / "HIGGSFIELD MAGI-2").
+- Next: Kalyan records the VO (or ElevenLabs voice clone), screen-record the Claude prompt + code, then assemble the reel.
+
+MAGI-2 prompt used:
+> Photorealistic cinematic night action scene: a young man in a dark hoodie with a coral stripe sprints across a wet city rooftop, a police surveillance drone with a searchlight chasing him, he leaps the gap between two skyscrapers in slow motion, lands and rolls, then stands and glances back as the drone descends. Neon edge lights, dense city skyline, light rain, anamorphic film look. Match the reference video's motion and camera moves exactly.
