@@ -74,3 +74,24 @@ Script: `scripts/shorts/garima-firmoo-cut-50.py`. Same order as v2, minus the mi
 | 8 | 0:31.4 | 4298 | 66.0–70.0 | Puts them on |
 | 9 | 0:35.4 | 4298 | 71.2–76.6 | Selfie close-ups |
 | 10 | 0:40.8 | 4298 | 84.4–93.6 | Hair/poses → wave → glasses off, smile (end) |
+
+## v4: 50 s with English voiceover (`renders/garima-firmoo-50s-9x16-vo.mp4`)
+
+Voice: ElevenLabs shared library voice **Tara – Conversational and Expressive** (`P7vsEyTOpZ6YUTulin8m`),
+Indian-English female, `eleven_multilingual_v2` (stability 0.4, style 0.35). Stock voice, not a clone of Garima.
+No Nepali-accented English voice exists in the library. Script: `edits/garima-firmoo-vo-script.json`,
+lines generated with `scripts/shorts/vo-lines.py`, silence-trimmed, placed at each line's start, mixed to −14 LUFS.
+Verified with Scribe (`transcripts/garima-firmoo-50s-vo/`): every line is word-perfect and on its beat.
+
+| Time | Beat | Line |
+|---|---|---|
+| 0:00 | Case to camera | Guess what just arrived from Firmoo! |
+| 0:04 | Opens case | Look at this cute case... and it's packed with goodies. |
+| 0:08 | Puppy cloth + heart | A lens cloth with the cutest puppies on it, I'm obsessed! |
+| 0:14 | Cards | Plus a fifty percent off card, and a gift card. |
+| 0:18 | Teal cloth | A proper cleaning cloth... |
+| 0:21 | Pouch | and this soft little pouch, so they go everywhere with me. |
+| 0:26 | Sunglasses reveal | And here they are! That retro oval shape? Yes, please. |
+| 0:32 | Puts them on | Okay, let's try them on. |
+| 0:36 | Selfies | Honestly, so comfy, and they go with literally everything. |
+| 0:41 | Poses → wave | Summer look... sorted. Would you wear these? Tell me in the comments! |
